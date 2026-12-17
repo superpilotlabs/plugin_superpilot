@@ -22,7 +22,14 @@ function createHeaderGetter(map) {
 
 var DEFAULT_TIMEOUT = 5000;
 
-function fetch(path) {
+/**
+ * Fetches a path from the Superpilot origin.
+ * @param {string} path - Path and query to fetch.
+ * @param {string} [host] - The storefront host the shopper is on, sent as X-Superpilot-Host: it picks
+ *   between pages at one path in different markets, and the host a sitemap names.
+ * @returns {Object} The response.
+ */
+function fetch(path, host) {
   const service = LocalServiceRegistry.createService('Superpilot', {
     execute: function (svc) {
       const client = new HTTPClient();
@@ -37,6 +44,7 @@ function fetch(path) {
 
       client.open('GET', svc.getURL());
       client.setRequestHeader('X-B2C-Instance', System.getInstanceHostname());
+      if (host) client.setRequestHeader('X-Superpilot-Host', host);
       client.send();
       return client;
     },
