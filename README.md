@@ -177,3 +177,11 @@ TEST_TAGS=info npm test
 # Run multiple tagged tests
 TEST_TAGS=cache,info npm test
 ```
+
+## Deploying to staging
+
+`.github/workflows/deploy.yml` deploys to staging when run with `instance: stg`. Staging is on Hyperforce:
+code upload goes to the normal staging hostname with a client certificate (`STG_SFCC_CERTIFICATE_B64`,
+`STG_SFCC_CERTIFICATE_PASSPHRASE`) signed by a CA registered for tenant `blwf_stg` with
+`b2c ecdn mtls create`. The CA and the certificate expire on 2027-12-17; `b2c ecdn mtls list` shows the
+registered CA.
