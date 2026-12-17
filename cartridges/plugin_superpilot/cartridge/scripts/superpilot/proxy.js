@@ -24,16 +24,45 @@ function createHeaderGetter(map) {
 var DEFAULT_TIMEOUT = 5000;
 
 /**
+ * Everything the storefront knows about where the shopper is, for Superpilot to pick a page by. The
+ * cartridge decides nothing with it: it sends it all, so a new way a brand addresses its markets
+ * needs no new cartridge. `url` is the address the shopper asked for, from the web tier's own
+ * headers, since `request.httpURL` is the internal pipeline URL.
+ * @param {dw.system.Request} req - The storefront request.
+ * @returns {Object} The shopper's url, host, locale, currency and country.
+ */
+function shopperContext(req) {
+  const headers = req.httpHeaders;
+  const host = headers.get('x-is-host') || req.httpHost;
+  const pathInfo = headers.get('x-is-path_info');
+  const query = headers.get('x-is-query_string');
+  const country = req.geolocation ? req.geolocation.countryCode : null;
+  return {
+    url: host && pathInfo ? 'https://' + host + pathInfo + (query ? '?' + query : '') : null,
+    host: host,
+    locale: req.locale,
+    currency: session.currency ? session.currency.currencyCode : null,
+    country: country,
+  };
+}
+
+/** The X-Superpilot-* request headers a shopper context becomes; empty values are left out. */
+const SHOPPER_HEADERS = {
+  url: 'X-Superpilot-Url',
+  host: 'X-Superpilot-Host',
+  locale: 'X-Superpilot-Locale',
+  currency: 'X-Superpilot-Currency',
+  country: 'X-Superpilot-Country',
+};
+
+/**
  * Fetches a path from the Superpilot origin.
  * @param {string} path - Path and query to fetch.
- * @param {string} [host] - The storefront host the shopper is on, sent as X-Superpilot-Host: it picks
- *   between pages at one path in different markets, and the host a sitemap names.
- * @param {string} [locale] - The request's locale, `fr_FR`, sent with the current site's id as
- *   X-Superpilot-Locale and X-Superpilot-Site: Salesforce knows both exactly where one host serves
- *   several sites or locales.
+ * @param {Object} [shopper] - Where the shopper is ({@link shopperContext}), or for a job just the
+ *   `host` its sitemap is for. Sent as X-Superpilot-* headers with the current site's id.
  * @returns {Object} The response.
  */
-function fetch(path, host, locale) {
+function fetch(path, shopper) {
   const service = LocalServiceRegistry.createService('Superpilot', {
     execute: function (svc) {
       const client = new HTTPClient();
@@ -48,9 +77,11 @@ function fetch(path, host, locale) {
 
       client.open('GET', svc.getURL());
       client.setRequestHeader('X-B2C-Instance', System.getInstanceHostname());
-      if (host) client.setRequestHeader('X-Superpilot-Host', host);
       client.setRequestHeader('X-Superpilot-Site', Site.getCurrent().getID());
-      if (locale) client.setRequestHeader('X-Superpilot-Locale', locale);
+      Object.keys(SHOPPER_HEADERS).forEach(function (key) {
+        const value = shopper && shopper[key];
+        if (value) client.setRequestHeader(SHOPPER_HEADERS[key], String(value));
+      });
       client.send();
       return client;
     },
@@ -81,4 +112,5 @@ function fetch(path, host, locale) {
 
 module.exports = {
   fetch: fetch,
+  shopperContext: shopperContext,
 };

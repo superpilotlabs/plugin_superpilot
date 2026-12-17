@@ -3,7 +3,7 @@
 const Logger = require('dw/system/Logger');
 const URLRedirectMgr = require('dw/web/URLRedirectMgr');
 const server = require('server');
-const { fetch } = require('*/cartridge/scripts/superpilot/proxy');
+const { fetch, shopperContext } = require('*/cartridge/scripts/superpilot/proxy');
 const { ENABLED, CACHE_TIME, matchesPathPrefix } = require('*/cartridge/scripts/superpilot/config');
 
 const logger = Logger.getLogger('superpilot', 'superpilot.controllers.RedirectURL');
@@ -23,7 +23,7 @@ function SuperpilotPage(_req, _res, next) {
   }
 
   try {
-    const fetchResponse = fetch(path, request.httpHost, request.locale);
+    const fetchResponse = fetch(path, shopperContext(request));
     if (fetchResponse.ok) {
       if (CACHE_TIME) {
         response.setExpires(new Date(Date.now() + CACHE_TIME * 1000));

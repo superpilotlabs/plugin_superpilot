@@ -3,7 +3,7 @@
 const Logger = require('dw/system/Logger');
 const URLRedirectMgr = require('dw/web/URLRedirectMgr');
 const server = require('server');
-const { fetch } = require('*/cartridge/scripts/superpilot/proxy');
+const { fetch, shopperContext } = require('*/cartridge/scripts/superpilot/proxy');
 const { ENABLED, SITEMAP_SUFFIX, CACHE_TIME } = require('*/cartridge/scripts/superpilot/config');
 
 const logger = Logger.getLogger('superpilot', 'superpilot.controllers.SiteMap');
@@ -24,7 +24,7 @@ function SuperpilotSiteMap(_req, res, next) {
   }
 
   try {
-    const fetchResponse = fetch('/sitemap.xml', request.httpHost, request.locale);
+    const fetchResponse = fetch('/sitemap.xml', shopperContext(request));
     if (fetchResponse.ok) {
       if (CACHE_TIME) {
         response.setExpires(new Date(Date.now() + CACHE_TIME * 1000));

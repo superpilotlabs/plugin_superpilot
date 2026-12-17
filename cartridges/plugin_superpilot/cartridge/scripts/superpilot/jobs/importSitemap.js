@@ -43,7 +43,7 @@ function execute(params, _stepExecution) {
     // 1. Fetch sitemap from Superpilot
     let fetchResponse;
     try {
-      fetchResponse = proxy.fetch('/sitemap.xml', hostname);
+      fetchResponse = proxy.fetch('/sitemap.xml', { host: hostname });
     } catch (fetchError) {
       log.error('Fetch error: message={0}', fetchError.message);
       return new Status(Status.ERROR, 'ERROR', fetchError.message);
