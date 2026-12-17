@@ -4,6 +4,7 @@ const LocalServiceRegistry = require('dw/svc/LocalServiceRegistry');
 const HTTPClient = require('dw/net/HTTPClient');
 const HashMap = require('dw/util/HashMap');
 const System = require('dw/system/System');
+const Site = require('dw/system/Site');
 
 /**
  * Returns a case-insensitive getter for a headers map.
@@ -27,9 +28,12 @@ var DEFAULT_TIMEOUT = 5000;
  * @param {string} path - Path and query to fetch.
  * @param {string} [host] - The storefront host the shopper is on, sent as X-Superpilot-Host: it picks
  *   between pages at one path in different markets, and the host a sitemap names.
+ * @param {string} [locale] - The request's locale, `fr_FR`, sent with the current site's id as
+ *   X-Superpilot-Locale and X-Superpilot-Site: Salesforce knows both exactly where one host serves
+ *   several sites or locales.
  * @returns {Object} The response.
  */
-function fetch(path, host) {
+function fetch(path, host, locale) {
   const service = LocalServiceRegistry.createService('Superpilot', {
     execute: function (svc) {
       const client = new HTTPClient();
@@ -45,6 +49,8 @@ function fetch(path, host) {
       client.open('GET', svc.getURL());
       client.setRequestHeader('X-B2C-Instance', System.getInstanceHostname());
       if (host) client.setRequestHeader('X-Superpilot-Host', host);
+      client.setRequestHeader('X-Superpilot-Site', Site.getCurrent().getID());
+      if (locale) client.setRequestHeader('X-Superpilot-Locale', locale);
       client.send();
       return client;
     },

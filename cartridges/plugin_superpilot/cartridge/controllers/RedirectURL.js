@@ -23,7 +23,7 @@ function SuperpilotPage(_req, _res, next) {
   }
 
   try {
-    const fetchResponse = fetch(path, request.httpHost);
+    const fetchResponse = fetch(path, request.httpHost, request.locale);
     if (fetchResponse.ok) {
       if (CACHE_TIME) {
         response.setExpires(new Date(Date.now() + CACHE_TIME * 1000));

@@ -24,7 +24,7 @@ function SuperpilotSiteMap(_req, res, next) {
   }
 
   try {
-    const fetchResponse = fetch('/sitemap.xml', request.httpHost);
+    const fetchResponse = fetch('/sitemap.xml', request.httpHost, request.locale);
     if (fetchResponse.ok) {
       if (CACHE_TIME) {
         response.setExpires(new Date(Date.now() + CACHE_TIME * 1000));
