@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- **Sitemap suffix**: `superpilotSiteMapSuffix` is read under the name the site preference is
+  defined with. Before, the setting was ignored and the sitemap always answered at
+  `/sitemap-pages.xml`. If you set another suffix, the sitemap moves to it with this version.
+
 ## 0.0.3
 
 ### Features
@@ -37,7 +45,7 @@
 
 - **Kill switch**: New `superpilotEnabled` site preference to disable all Superpilot functionality without removing the cartridge
 - **Regex path matching**: Path prefix now supports regex patterns with `regex:` prefix (e.g., `regex:^\/(landing|promo)\/`)
-- **Configurable sitemap suffix**: New `superpilotSitemapSuffix` site preference to customize the sitemap URL (default: `pages` → `/sitemap-pages.xml`)
+- **Configurable sitemap suffix**: New `superpilotSiteMapSuffix` site preference to customize the sitemap URL (default: `pages` → `/sitemap-pages.xml`)
 - **Page caching**: New `superpilotCacheTime` site preference to set cache duration in seconds for successful responses
 - **Query string forwarding**: Proxied requests now include the original query string
 - **Request ID header**: Successful responses include `X-SF-CC-Superpilot-Request-Id` header for debugging

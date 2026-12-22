@@ -55,7 +55,7 @@ module.exports = {
   // Function to check if a path matches the prefix
   matchesPathPrefix: matchesPathPrefix,
   // Sitemap suffix - results in /sitemap-{suffix}.xml (default: pages -> /sitemap-pages.xml)
-  SITEMAP_SUFFIX: site.getCustomPreferenceValue('superpilotSitemapSuffix') || 'pages',
+  SITEMAP_SUFFIX: site.getCustomPreferenceValue('superpilotSiteMapSuffix') || 'pages',
   // Cache time in seconds for successful responses. Set to null to disable caching.
   CACHE_TIME: site.getCustomPreferenceValue('superpilotCacheTime') || null,
 };
