@@ -35,3 +35,4 @@ jobs:
           B2C_HOSTNAME: ${{ vars.B2C_HOSTNAME }}
           B2C_SITE_ID: ${{ vars.B2C_SITE_ID }}
           TEST_LANDING_SLUG: ${{ vars.TEST_LANDING_SLUG }}
+          TEST_REDIRECT_SLUG: ${{ vars.TEST_REDIRECT_SLUG }}

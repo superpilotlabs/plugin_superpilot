@@ -13,6 +13,13 @@
 - **Sitemap suffix**: `superpilotSiteMapSuffix` is read under the name the site preference is defined
   with. Before, the setting was ignored and the sitemap always answered at `/sitemap-pages.xml`. If
   you set another suffix, the sitemap moves to it with this version.
+- **Redirects**: a redirect set in Superpilot, such as from a page that moved, now sends the shopper
+  on. Before, its URL answered with the storefront's 404.
+- **Sitemap requests** keep their query string, and only the exact sitemap path is Superpilot's:
+  `/sitemap-pages.xml.gz`, for one, is the storefront's.
+- **Service URL**: a trailing slash on the `Superpilot` credential's URL is ignored, and a URL that is
+  not `https://` is refused with an error in the log.
+- **Logging**: each request to Superpilot is logged at info with its URL, status and request ID.
 
 ### Development
 

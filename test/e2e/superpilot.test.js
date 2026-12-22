@@ -51,6 +51,16 @@ describe('Superpilot Landing Pages', () => {
     expect(refused.status).toBe(404);
   });
 
+  it.runIf(config.redirectPath)("should pass Superpilot's redirect to the shopper", async () => {
+    const url = buildUrl(config.redirectPath);
+    const response = await fetch(url, { redirect: 'manual' });
+
+    expect(response.status, `GET ${url}`).toBeOneOf([301, 302]);
+    const location = new URL(response.headers.get('location'), url);
+    expect(location.hostname).not.toMatch(/\.superpilot\.net$/);
+    expect(response.headers.get('X-SF-CC-Superpilot-Request-Id')).toBeTruthy();
+  });
+
   it.runIf(hasTag('cache'))(
     '[cache] should return cached response on subsequent requests',
     async () => {

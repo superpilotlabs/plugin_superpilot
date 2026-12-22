@@ -2,10 +2,14 @@
 // slash optional). Normalize it to a single leading slash, keeping the default when it is unset.
 const landingPath = (process.env.TEST_LANDING_SLUG || '').replace(/^\/+/, '');
 
+const redirectPath = (process.env.TEST_REDIRECT_SLUG || '').replace(/^\/+/, '');
+
 export const config = {
   hostname: process.env.B2C_HOSTNAME || 'blwf-001.my.commercecloud.salesforce.com',
   siteId: process.env.B2C_SITE_ID || 'RefArch',
   pagePath: landingPath ? `/${landingPath}` : '/landing/hello-superpilot',
+  // A path the test environment redirects; its test is skipped when unset.
+  redirectPath: redirectPath ? `/${redirectPath}` : null,
 };
 
 export function buildUrl(path) {

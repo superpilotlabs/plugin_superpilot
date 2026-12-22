@@ -17,6 +17,7 @@ function run({ method, upstream }) {
     setStatus: vi.fn(),
     setExpires: vi.fn(),
     setHttpHeader: vi.fn(),
+    redirect: vi.fn(),
     getWriter: () => ({ print }),
   };
   const request = {
@@ -85,6 +86,23 @@ describe('RedirectURL-Start', () => {
     expect(fetch).toHaveBeenCalledWith('/landing/page/_sp/p');
     expect(response.setExpires).toHaveBeenCalledOnce();
     expect(print).toHaveBeenCalledWith('page');
+  });
+
+  it.each([
+    [301, 301],
+    [302, 302],
+    [303, 302],
+    [307, 307],
+    [308, 301],
+  ])('sends a %i on to the shopper as a %i, uncached', (status, sent) => {
+    const { response, next } = run({
+      method: 'GET',
+      upstream: { ok: false, status, location: '/blogs/news/x?a=1' },
+    });
+    expect(response.redirect).toHaveBeenCalledWith('/blogs/news/x?a=1', sent);
+    expect(response.setHttpHeader).toHaveBeenCalledWith('X-SF-CC-Superpilot-Request-Id', 'id');
+    expect(response.setExpires).not.toHaveBeenCalled();
+    expect(next).not.toHaveBeenCalled();
   });
 
   it('falls back to the storefront when a GET fails', () => {
