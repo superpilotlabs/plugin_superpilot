@@ -1,7 +1,11 @@
+// CI sets TEST_LANDING_SLUG to the landing page's path (e.g. "landing/hello-superpilot", leading
+// slash optional). Normalize it to a single leading slash, keeping the default when it is unset.
+const landingPath = (process.env.TEST_LANDING_SLUG || '').replace(/^\/+/, '');
+
 export const config = {
   hostname: process.env.B2C_HOSTNAME || 'blwf-001.my.commercecloud.salesforce.com',
   siteId: process.env.B2C_SITE_ID || 'RefArch',
-  pagePath: process.env.TEST_PAGE_PATH || '/landing/hello-superpilot',
+  pagePath: landingPath ? `/${landingPath}` : '/landing/hello-superpilot',
 };
 
 export function buildUrl(path) {
