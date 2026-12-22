@@ -42,7 +42,7 @@ After import, update the `Superpilot` service credential URL in Business Manager
 
 1. Go to **Administration > Operations > Services**
 2. Click on **Credentials** tab, then **Superpilot**
-3. Update the URL to your Superpilot environment origin (e.g., `https://$ORG-$ENV.pages.superpilot.net`)
+3. Update the URL to your Superpilot environment origin (e.g., `https://$ORG-$ENV.pages.superpilot.net`). It must start with `https://`
 
 ## Site Preferences
 
@@ -83,6 +83,13 @@ to Superpilot and answers with Superpilot's own status and body.
 - They use the same `Superpilot` service as pages. The service comes with no profile. If you gave it
   one with a rate limit or circuit breaker, allow for at least one more call per page view, cached
   pages included: past the limit B2C refuses page requests too, and shoppers get your 404.
+
+## Redirects
+
+A redirect set in Superpilot, such as from a page that moved, reaches the shopper as a redirect. A
+destination that is a path (`/blogs/news/x`) is on your storefront. Redirects are not cached, whatever
+`superpilotCacheTime` is. B2C redirects with 301, 302 or 307 only, so a 308 is sent as a 301 and a
+303 as a 302.
 
 ## Response Headers
 
@@ -139,6 +146,7 @@ b2c logs tail --filter custom-superpilot
 | 404 on landing pages              | Path doesn't match prefix              | Check `superpilotPathPrefix` setting          |
 | 500 on `POST` to `…/_sp/p`        | Cartridge older than POST forwarding   | Upgrade the cartridge                         |
 | Service error in logs             | Superpilot service misconfigured       | Verify service URL and credentials            |
+| 404 where Superpilot redirects    | Cartridge older than 0.0.4             | Upgrade the cartridge                         |
 | Regex warning in logs             | Regex pattern missing prefix           | Add `regex:` prefix to pattern                |
 | `Header refused by B2C` warning   | B2C rejected a header Superpilot sent  | Harmless: the page is still served without it |
 | `.md` pages served as `text/html` | Cartridge older than header forwarding | Upgrade the cartridge                         |
@@ -159,6 +167,9 @@ B2C_HOSTNAME=your-sandbox.my.commercecloud.salesforce.com npm test
 
 # Run with a specific test page path
 TEST_LANDING_SLUG=landing/your-page npm test
+
+# Check a redirect too: a path redirected in Superpilot
+TEST_REDIRECT_SLUG=landing/your-redirect npm test
 ```
 
 On-demand sandboxes now serve their storefront on `*.my.commercecloud.salesforce.com`, and the

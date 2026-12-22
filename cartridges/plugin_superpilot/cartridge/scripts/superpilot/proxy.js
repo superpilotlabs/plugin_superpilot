@@ -222,11 +222,17 @@ function fetch(path, init) {
       const requestId = headers.filter(function (pair) {
         return pair[0] === 'x-amz-cf-id';
       })[0];
+      const location = headers.filter(function (pair) {
+        return pair[0] === 'location';
+      })[0];
+      const isRedirect = client.statusCode >= 300 && client.statusCode < 400;
       return {
         status: client.statusCode,
         // `text` is only set for a 2xx, `errorText` only from 400 up.
         body: client.text || client.errorText || '',
         ok: client.statusCode >= 200 && client.statusCode < 300,
+        // Where a 3xx sends the shopper; null for any other status.
+        location: isRedirect && location ? location[1] : null,
         requestId: requestId ? requestId[1] : null,
         headers: headers,
       };
@@ -234,7 +240,12 @@ function fetch(path, init) {
   });
 
   const serviceCredentials = service.getConfiguration().getCredential();
-  const url = serviceCredentials.getURL() + path;
+  const origin = String(serviceCredentials.getURL()).replace(/\/+$/, '');
+  // Superpilot answers http:// with a redirect to its own host, which would take the shopper there.
+  if (!/^https:\/\//i.test(origin)) {
+    throw new Error('The Superpilot service credential URL must start with https://');
+  }
+  const url = origin + path;
   service.setURL(url);
 
   const result = service.call();
@@ -244,6 +255,13 @@ function fetch(path, init) {
 
   const response = result.object;
   response.url = url;
+  logger.info(
+    '{0} {1}: status={2}, requestId={3}',
+    method,
+    url,
+    response.status,
+    response.requestId
+  );
   return response;
 }
 

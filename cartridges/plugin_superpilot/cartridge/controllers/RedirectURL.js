@@ -54,6 +54,25 @@ function forward(path) {
   }
 }
 
+/**
+ * Sends the shopper where Superpilot redirects them, such as from a page that moved. A path stays
+ * on the storefront. Never cached here, so `superpilotCacheTime` can't outlive a removed redirect.
+ * @param {Object} fetchResponse - Superpilot's 3xx response, from `fetch`.
+ */
+function redirect(fetchResponse) {
+  const headers = fetchResponse.headers.filter(function (pair) {
+    return pair[0] !== 'location';
+  });
+  applyHeaders(response, headers);
+  if (fetchResponse.requestId) {
+    response.setHttpHeader('X-SF-CC-Superpilot-Request-Id', fetchResponse.requestId);
+  }
+  // B2C redirects with these statuses only. For a page view, 308 means what 301 does, and 303 what
+  // 302 does.
+  const status = { 301: 301, 307: 307, 308: 301 }[fetchResponse.status] || 302;
+  response.redirect(fetchResponse.location, status);
+}
+
 function SuperpilotPage(_req, _res, next) {
   if (!ENABLED) {
     return next();
@@ -85,6 +104,10 @@ function SuperpilotPage(_req, _res, next) {
         response.setHttpHeader('X-SF-CC-Superpilot-Request-Id', fetchResponse.requestId);
       }
       response.getWriter().print(fetchResponse.body);
+      return;
+    }
+    if (fetchResponse.location) {
+      redirect(fetchResponse);
       return;
     }
     logger.error(

@@ -15,7 +15,8 @@ function SuperpilotSiteMap(_req, res, next) {
 
   const path = URLRedirectMgr.getRedirectOrigin();
   const sitemapPath = '/sitemap-' + SITEMAP_SUFFIX + '.xml';
-  if (path.indexOf(sitemapPath) !== 0) {
+  const queryStart = path.indexOf('?');
+  if ((queryStart === -1 ? path : path.slice(0, queryStart)) !== sitemapPath) {
     return next();
   }
 
@@ -24,7 +25,7 @@ function SuperpilotSiteMap(_req, res, next) {
   }
 
   try {
-    const fetchResponse = fetch('/sitemap.xml');
+    const fetchResponse = fetch('/sitemap.xml' + (queryStart === -1 ? '' : path.slice(queryStart)));
     if (fetchResponse.ok) {
       response.setContentType('application/xml');
       applyHeaders(response, fetchResponse.headers);
