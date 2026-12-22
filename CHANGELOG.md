@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+
+- **Analytics**: a page's analytics `POST` (`/landing/<page>/_sp/p`) reaches Superpilot. Before, the
+  cartridge sent every request on as a `GET` with no body, so the `POST` answered 500 and the page
+  view was not recorded. `PUT`, `PATCH`, `DELETE` and `OPTIONS` are forwarded too, and all of them
+  answer with Superpilot's own status. A `POST` to a page's own URL now answers 405, where before it
+  returned the page.
+
 ## 0.0.3
 
 ### Features

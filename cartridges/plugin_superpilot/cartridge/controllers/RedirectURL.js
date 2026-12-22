@@ -8,6 +8,52 @@ const { ENABLED, CACHE_TIME, matchesPathPrefix } = require('*/cartridge/scripts/
 
 const logger = Logger.getLogger('superpilot', 'superpilot.controllers.RedirectURL');
 
+/**
+ * Forwards a request that is not a page view, such as the page's analytics POST to
+ * `<page>/_sp/p`, and answers with whatever Superpilot answered. It never falls back to the
+ * storefront, which has nothing at these URLs and answers a POST with a 500. The status matters to
+ * the sender: analytics drops an event on a 4xx and sends it again on a 5xx. Never cached.
+ * @param {string} path - Path and query to forward.
+ */
+function forward(path) {
+  let fetchResponse;
+  try {
+    fetchResponse = fetch(path, {
+      method: request.httpMethod,
+      contentType: request.httpHeaders.get('content-type'),
+      // B2C gives a script the body of a POST or PUT only, and not a form-encoded one.
+      body: request.httpParameterMap.requestBodyAsString,
+    });
+  } catch (error) {
+    logger.error(
+      'Forward error: method={0}, path={1}, message={2}',
+      request.httpMethod,
+      path,
+      error.message
+    );
+    response.setStatus(502);
+    return;
+  }
+
+  if (!fetchResponse.ok) {
+    logger.warn(
+      'Forward: method={0}, url={1}, status={2}, requestId={3}',
+      request.httpMethod,
+      fetchResponse.url,
+      fetchResponse.status,
+      fetchResponse.requestId
+    );
+  }
+  response.setStatus(fetchResponse.status);
+  applyHeaders(response, fetchResponse.headers);
+  if (fetchResponse.requestId) {
+    response.setHttpHeader('X-SF-CC-Superpilot-Request-Id', fetchResponse.requestId);
+  }
+  if (fetchResponse.body) {
+    response.getWriter().print(fetchResponse.body);
+  }
+}
+
 function SuperpilotPage(_req, _res, next) {
   if (!ENABLED) {
     return next();
@@ -19,7 +65,13 @@ function SuperpilotPage(_req, _res, next) {
   }
 
   if (logger.isDebugEnabled()) {
-    logger.debug('Page: {0}', path);
+    logger.debug('Page: {0} {1}', request.httpMethod, path);
+  }
+
+  // A HEAD is served as a GET, and B2C drops the body.
+  if (request.httpMethod !== 'GET' && request.httpMethod !== 'HEAD') {
+    forward(path);
+    return;
   }
 
   try {

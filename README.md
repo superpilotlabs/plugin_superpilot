@@ -68,6 +68,19 @@ For complex matching, use a regex pattern with the `regex:` prefix:
 regex:^\/(landing|promo)\/
 ```
 
+## Requests Other Than Page Views
+
+A published page sends its analytics as a `POST` to a path beneath itself (`/landing/<page>/_sp/p`).
+The cartridge forwards any `POST`, `PUT`, `PATCH`, `DELETE` or `OPTIONS` under `superpilotPathPrefix`
+to Superpilot and answers with Superpilot's own status and body.
+
+- Of the shopper's request, only the method, path, query, body and `Content-Type` are sent. Cookies and other
+  headers are not.
+- These responses are never cached, whatever `superpilotCacheTime` is, and never fall back to the
+  storefront. If Superpilot can't be reached, the answer is a 502.
+- B2C gives a script the body of a `POST` or `PUT` only, as text, and not a form-encoded one
+  (`application/x-www-form-urlencoded`). Any other body is not forwarded.
+
 ## Response Headers
 
 Superpilot's response headers are passed on to the shopper, with two limits:
@@ -121,6 +134,7 @@ b2c logs tail --filter custom-superpilot
 | Error                             | Cause                                  | Solution                                      |
 | --------------------------------- | -------------------------------------- | --------------------------------------------- |
 | 404 on landing pages              | Path doesn't match prefix              | Check `superpilotPathPrefix` setting          |
+| 500 on `POST` to `…/_sp/p`        | Cartridge older than POST forwarding   | Upgrade the cartridge                         |
 | Service error in logs             | Superpilot service misconfigured       | Verify service URL and credentials            |
 | Regex warning in logs             | Regex pattern missing prefix           | Add `regex:` prefix to pattern                |
 | `Header refused by B2C` warning   | B2C rejected a header Superpilot sent  | Harmless: the page is still served without it |
