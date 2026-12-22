@@ -44,6 +44,11 @@ describe('Superpilot Landing Pages', () => {
     const response = await fetch(url);
 
     expect(response.status, `GET ${url}`).toBe(200);
+
+    // Superpilot refuses an unsigned request naming a Shopify store, so this is only an error, and
+    // the storefront's own 404, when the query reaches it.
+    const refused = await fetch(buildUrl(config.pagePath + '?shop=e2e.myshopify.com'));
+    expect(refused.status).toBe(404);
   });
 
   it.runIf(hasTag('cache'))(

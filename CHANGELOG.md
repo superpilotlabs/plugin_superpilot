@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.4
 
 ### Fixes
 
@@ -9,6 +9,14 @@
   view was not recorded. `PUT`, `PATCH`, `DELETE` and `OPTIONS` are forwarded too, and all of them
   answer with Superpilot's own status. A `POST` to a page's own URL now answers 405, where before it
   returned the page.
+- **Sitemap suffix**: `superpilotSiteMapSuffix` is read under the name the site preference is defined
+  with. Before, the setting was ignored and the sitemap always answered at `/sitemap-pages.xml`. If
+  you set another suffix, the sitemap moves to it with this version.
+
+### Development
+
+- e2e reads the test page's path from `TEST_LANDING_SLUG`, which CI sets, in place of
+  `TEST_PAGE_PATH`, and checks that the query string reaches Superpilot.
 
 ## 0.0.3
 

@@ -155,7 +155,7 @@ npm test
 B2C_HOSTNAME=your-sandbox.my.commercecloud.salesforce.com npm test
 
 # Run with a specific test page path
-TEST_PAGE_PATH=/landing/your-page npm test
+TEST_LANDING_SLUG=landing/your-page npm test
 ```
 
 On-demand sandboxes now serve their storefront on `*.my.commercecloud.salesforce.com`, and the
