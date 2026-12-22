@@ -183,7 +183,16 @@ function applyHeaders(res, headers) {
   }
 }
 
-function fetch(path) {
+/**
+ * Makes one request to Superpilot. Of the shopper's request only the method, the body and its
+ * content type are sent: cookies, `Authorization` and headers that identify the shopper never are.
+ * @param {string} path - Path and query, added to the service credential's URL.
+ * @param {{method: string, contentType: (string|undefined), body: (string|null)}} [init] - What to
+ *   send; a GET when left out.
+ * @returns {Object} Superpilot's response, whatever its status. Throws when there is none.
+ */
+function fetch(path, init) {
+  const method = (init && init.method) || 'GET';
   const service = LocalServiceRegistry.createService('Superpilot', {
     execute: function (svc) {
       const client = new HTTPClient();
@@ -196,9 +205,16 @@ function fetch(path) {
       const timeout = (profile && profile.getTimeoutMillis()) || DEFAULT_TIMEOUT;
       client.setTimeout(timeout);
 
-      client.open('GET', svc.getURL());
+      client.open(method, svc.getURL());
       client.setRequestHeader('X-B2C-Instance', System.getInstanceHostname());
-      client.send();
+      if (init && init.contentType) {
+        client.setRequestHeader('Content-Type', init.contentType);
+      }
+      if (init && init.body) {
+        client.send(init.body, 'UTF-8');
+      } else {
+        client.send();
+      }
       return client;
     },
     parseResponse: function (_svc, client) {
@@ -208,7 +224,8 @@ function fetch(path) {
       })[0];
       return {
         status: client.statusCode,
-        body: client.text,
+        // `text` is only set for a 2xx, `errorText` only from 400 up.
+        body: client.text || client.errorText || '',
         ok: client.statusCode >= 200 && client.statusCode < 300,
         requestId: requestId ? requestId[1] : null,
         headers: headers,

@@ -68,6 +68,22 @@ For complex matching, use a regex pattern with the `regex:` prefix:
 regex:^\/(landing|promo)\/
 ```
 
+## Requests Other Than Page Views
+
+A published page sends its analytics as a `POST` to a path beneath itself (`/landing/<page>/_sp/p`).
+The cartridge forwards any `POST`, `PUT`, `PATCH`, `DELETE` or `OPTIONS` under `superpilotPathPrefix`
+to Superpilot and answers with Superpilot's own status and body.
+
+- Of the shopper's request, only the method, path, query, body and `Content-Type` are sent. Cookies and other
+  headers are not.
+- These responses are never cached, whatever `superpilotCacheTime` is, and never fall back to the
+  storefront. If Superpilot can't be reached, the answer is a 502.
+- B2C gives a script the body of a `POST` or `PUT` only, as text, and not a form-encoded one
+  (`application/x-www-form-urlencoded`). Any other body is not forwarded.
+- They use the same `Superpilot` service as pages. The service comes with no profile. If you gave it
+  one with a rate limit or circuit breaker, allow for at least one more call per page view, cached
+  pages included: past the limit B2C refuses page requests too, and shoppers get your 404.
+
 ## Response Headers
 
 Superpilot's response headers are passed on to the shopper, with two limits:
@@ -121,6 +137,7 @@ b2c logs tail --filter custom-superpilot
 | Error                             | Cause                                  | Solution                                      |
 | --------------------------------- | -------------------------------------- | --------------------------------------------- |
 | 404 on landing pages              | Path doesn't match prefix              | Check `superpilotPathPrefix` setting          |
+| 500 on `POST` to `…/_sp/p`        | Cartridge older than POST forwarding   | Upgrade the cartridge                         |
 | Service error in logs             | Superpilot service misconfigured       | Verify service URL and credentials            |
 | Regex warning in logs             | Regex pattern missing prefix           | Add `regex:` prefix to pattern                |
 | `Header refused by B2C` warning   | B2C rejected a header Superpilot sent  | Harmless: the page is still served without it |
@@ -141,7 +158,7 @@ npm test
 B2C_HOSTNAME=your-sandbox.my.commercecloud.salesforce.com npm test
 
 # Run with a specific test page path
-TEST_PAGE_PATH=/landing/your-page npm test
+TEST_LANDING_SLUG=landing/your-page npm test
 ```
 
 On-demand sandboxes now serve their storefront on `*.my.commercecloud.salesforce.com`, and the

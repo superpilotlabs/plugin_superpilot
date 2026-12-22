@@ -44,6 +44,11 @@ describe('Superpilot Landing Pages', () => {
     const response = await fetch(url);
 
     expect(response.status, `GET ${url}`).toBe(200);
+
+    // Superpilot refuses an unsigned request naming a Shopify store, so this is only an error, and
+    // the storefront's own 404, when the query reaches it.
+    const refused = await fetch(buildUrl(config.pagePath + '?shop=e2e.myshopify.com'));
+    expect(refused.status).toBe(404);
   });
 
   it.runIf(hasTag('cache'))(
@@ -69,6 +74,52 @@ describe('Superpilot Landing Pages', () => {
       expect(requestId2, 'Expected cached response with same request ID').toBe(requestId1);
     }
   );
+});
+
+describe('Superpilot analytics', () => {
+  // Analytics consent is denied, so Superpilot checks the event, answers 204 and stores nothing.
+  const event = {
+    type: 'page',
+    messageId: 'e2e',
+    anonymousId: '00000000-0000-4000-8000-000000000000',
+    timestamp: new Date().toISOString(),
+    properties: { url: 'https://example.com/landing/e2e', path: '/landing/e2e' },
+    context: { consent: { analytics: 'denied' } },
+  };
+  const post = (body) =>
+    fetch(buildUrl(config.pagePath + '/_sp/p'), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+  it('should forward a POST with its body', async () => {
+    const response = await post(event);
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get('X-SF-CC-Superpilot-Request-Id')).toBeTruthy();
+  });
+
+  it('should keep the body in UTF-8', async () => {
+    // 128 characters is the longest messageId taken. Mis-decoded, each é would count as two.
+    const response = await post({ ...event, messageId: 'é'.repeat(128) });
+
+    expect(response.status).toBe(204);
+  });
+
+  it("should pass on Superpilot's error status and message", async () => {
+    const response = await post({ ...event, messageId: '' });
+
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain('messageId');
+  });
+
+  it("should forward other methods and pass on Superpilot's answer", async () => {
+    for (const method of ['PUT', 'PATCH', 'DELETE']) {
+      const response = await fetch(buildUrl(config.pagePath + '/_sp/p'), { method });
+      expect(response.status, method).toBe(405);
+    }
+  });
 });
 
 describe('Superpilot Sitemap', () => {
