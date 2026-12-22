@@ -8,7 +8,8 @@
   cartridge sent every request on as a `GET` with no body, so the `POST` answered 500 and the page
   view was not recorded. `PUT`, `PATCH`, `DELETE` and `OPTIONS` are forwarded too, and all of them
   answer with Superpilot's own status. A `POST` to a page's own URL now answers 405, where before it
-  returned the page.
+  returned the page. **If your `Superpilot` service has a profile** with a rate limit or circuit
+  breaker, raise it before upgrading: each page view now makes at least one more call.
 - **Sitemap suffix**: `superpilotSiteMapSuffix` is read under the name the site preference is defined
   with. Before, the setting was ignored and the sitemap always answered at `/sitemap-pages.xml`. If
   you set another suffix, the sitemap moves to it with this version.

@@ -80,6 +80,9 @@ to Superpilot and answers with Superpilot's own status and body.
   storefront. If Superpilot can't be reached, the answer is a 502.
 - B2C gives a script the body of a `POST` or `PUT` only, as text, and not a form-encoded one
   (`application/x-www-form-urlencoded`). Any other body is not forwarded.
+- They use the same `Superpilot` service as pages. The service comes with no profile. If you gave it
+  one with a rate limit or circuit breaker, allow for at least one more call per page view, cached
+  pages included: past the limit B2C refuses page requests too, and shoppers get your 404.
 
 ## Response Headers
 
